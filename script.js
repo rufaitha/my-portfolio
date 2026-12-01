@@ -8,6 +8,31 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = new Date().getFullYear();
 
+/* Light / dark theme (Task 2) - saved in the browser so it is remembered */
+const root = document.documentElement;
+const themeBtn = document.createElement('button');
+themeBtn.type = 'button';
+themeBtn.className = 'theme-toggle';
+document.querySelector('.nav').appendChild(themeBtn);
+
+function applyTheme(theme) {
+  root.setAttribute('data-theme', theme);
+  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+  themeBtn.textContent = theme === 'dark' ? '☀' : '☾';
+  themeBtn.setAttribute('aria-label', label);
+  themeBtn.title = label;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0a0a0a' : '#fafafa');
+}
+let savedTheme = null;
+try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
+applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+themeBtn.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('theme', next); } catch (e) {}
+});
+
 /* Mobile menu */
 const menuBtn = document.querySelector('.menu-btn');
 const navList = document.getElementById('nav-links');
@@ -58,7 +83,7 @@ const toTop = document.querySelector('.to-top');
 window.addEventListener('scroll', () => toTop.classList.toggle('show', window.scrollY > 500), { passive: true });
 toTop.addEventListener('click', () => window.scrollTo({ top: 0 }));
 
-/* Card spotlight (soft white glow that follows the mouse) */
+/* Card spotlight (soft glow that follows the mouse) */
 document.querySelectorAll('.card').forEach(card => {
   card.addEventListener('pointermove', e => {
     const r = card.getBoundingClientRect();
